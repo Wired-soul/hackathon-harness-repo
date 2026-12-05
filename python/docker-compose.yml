@@ -1,0 +1,43 @@
+# Python variant, app plus database, started with one command: docker compose up
+# Copy this file and the Dockerfile in this folder into the event repo root at kickoff.
+
+services:
+  web:
+    # Build the app image from the Dockerfile sitting beside this file.
+    build: .
+    ports:
+      # Host port first, container port second. The app answers on localhost port 8000.
+      - "8000:8000"
+    environment:
+      # The app reads its database address from the environment, never from code.
+      # The host name db works because compose places both services on one private network.
+      DATABASE_URL: postgresql://app:apppass@db:5432/appdb
+      # A safe local default. In real use this value comes from the host environment.
+      SESSION_SECRET: localdevsecret
+    depends_on:
+      db:
+        # Wait until the database passes its health check, not merely until it starts.
+        # This kills the classic first run crash where the app boots before the database is ready.
+        condition: service_healthy
+    # If the app crashes, bring it back. Judges under load will thank you for this line.
+    restart: unless-stopped
+
+  db:
+    # A pinned major version, so the day never breaks on a surprise image update.
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: apppass
+      POSTGRES_DB: appdb
+    volumes:
+      # Data survives container restarts because it lives in a named volume.
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      # pg_isready ships inside the postgres image, so this check needs no extra tools.
+      test: ["CMD-SHELL", "pg_isready -U app -d appdb"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  dbdata:

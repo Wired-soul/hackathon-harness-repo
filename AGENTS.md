@@ -31,14 +31,14 @@ A slice is done when all of these are true:
 ## Before any application code
 
 1. Read the whole spec. Then read it again.
-2. Write `docs/SPEC.md` with the spec verbatim.
-3. Write `docs/REQUIREMENTS.md`. One behavior per id, with the spec source, the behavior, and the test. Kind is `explicit` or `assumption`. Do not renumber ids.
+2. Write `docs/SPEC.md` with the spec verbatim, and copy that same text to `SPEC.md` at the repo root. The day kit looks for the root file.
+3. Write `docs/REQUIREMENTS.md`. One behavior per id, with the spec source, the behavior, and the test. Kind is `explicit` or `assumption`. Do not renumber ids. Write a short `PLAN.md`: data model, routes, build order, and the tests. Keep it small enough to finish today.
 4. Fill in `docs/ARCHITECTURE.md`.
 5. Log the stack choice and every assumption in `docs/DECISIONS.md`.
 
 A blocking question is one where two honest readings would fail a hidden test. Ask only those, then stop. Otherwise take the simpler reading, record it as an assumption, and continue.
 
-Copy `templates/docker-compose.example.yml` and `templates/Dockerfile.example` into place when you scaffold. The compose example is an app plus Postgres. Drop Postgres only when the spec needs no database, and record that decision. If the spec names a health route, use it. If it names none, add `GET /health` that returns 200 and does no other work, and record that assumption.
+Copy `templates/docker-compose.example.yml` and `templates/Dockerfile.example` into place when you scaffold. `node/` and `python/` are day-kit starters (Dockerfile plus compose, app and Postgres). Copy one pair to the repo root when that language matches the spec. Where they disagree with the templates, keep the harness defaults: non-root user, healthcheck, and secrets only in `.env`. Drop Postgres only when the spec needs no database, and record that decision. If the spec names a health route, use it. If it names none, add `GET /health` that returns 200 and does no other work, and record that assumption.
 
 Leave the top-level `README.md` as the day-of runbook until the hardening pass. Then rewrite it so a judge can run and understand the app. Quick start remains `docker compose up --build`. Keep the harness files.
 
@@ -63,8 +63,8 @@ Choose the language only after the requirements exist. One language, one app pro
 
 Stop feature work. Then, in order:
 
-1. Re-read the full spec, including the twist.
-2. Append the twist to `docs/SPEC.md` under a new heading. Keep the original text.
+1. Re-read the full spec, including the twist. `TWIST-PLAYBOOK.md` is the one-page version of this list.
+2. Append the twist to `docs/SPEC.md` and to root `SPEC.md` under a heading `Spec Changes`, with the time it arrived. Keep the original text.
 3. Diff `docs/REQUIREMENTS.md`. Add ids, edit changed ids in place, mark dropped ids removed. Do not renumber.
 4. Update tests first. Confirm the new and changed tests fail.
 5. Then change application code until the suite passes.
