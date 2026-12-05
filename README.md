@@ -1,50 +1,65 @@
-# Antler x Medina Harness Hackathon, Win Kit
+# Hackathon harness
 
-Saturday, December 5, 2026. Antler office, 214 King Street West, Toronto. Room 612, 6th floor, turn left from the elevators.
+Agent rules, prompts, templates, and checks for the Antler x Medina Harness Hackathon. Saturday 5 December 2026, Antler office, 214 King Street West, Toronto, room 612 (6th floor, turn left from the elevators). The application is written during the event, after the spec is revealed. This repo keeps that build test-first, documented, and runnable with `docker compose up --build`.
 
-This kit is the harness you build before the day. The event gives everyone the same app spec at kickoff. The app code must be written during the event. The harness may be built in advance, and the judges score the harness, the tests, the security, and the documentation, not only the app.
+**Score:** hidden tests, security, correctness under load, architecture, and documentation. Documentation carries extra weight.
 
-## What is in this kit
+**Submit:** a public repo, `docker compose up --build` starts the app, these harness files stay in the tree, and coding-session logs are in `chat-logs/`.
 
-1. AGENTS.md, the instructions file you drop into the event repo at kickoff. It steers your coding agent for the whole day.
-2. node and python folders, each holding a Dockerfile and a docker compose file for a generic web app with a database. Pick the one that matches the spec language, or the one you and your agent handle fastest.
-3. TESTING.md, the test plan and the starter test layouts for both variants.
-4. SUBMISSION-README-TEMPLATE.md, the documentation template for the scored repo. The judges read this. Best documentation wins extra points.
-5. TWIST-PLAYBOOK.md, the one page plan for the mid event spec change and for the final hour.
-6. LAPTOP-CHECKLIST.md, what you verify on your own machine before Saturday.
+## Pre-flight
 
-## Before Saturday
+Do this before you leave.
 
-1. Read LAPTOP-CHECKLIST.md and clear every line on your own laptop.
-2. Copy this whole kit folder onto your laptop, in a place you can reach in one click.
-3. Read AGENTS.md once, top to bottom, so you know what your agent will do before it does it.
-4. Read TWIST-PLAYBOOK.md once. The twist is coming. You will be ready for it.
+- [ ] Docker Desktop is installed on the Mac, and Docker is running
+- [ ] `docker compose version` and `curl --version` both print a version
+- [ ] This repo is cloned and `git pull` works
+- [ ] The GitHub repository is public, and you can push to it
+- [ ] Grok Build is installed and logged in
+- [ ] A chat assistant is available for the review passes
+- [ ] At least 10 GB of disk is free for images
+- [ ] `docker pull node:22-alpine`, `docker pull python:3.13-slim`, and `docker pull postgres:16-alpine` have already succeeded
+- [ ] `cp .env.example .env` leaves `.env` untracked (`git status` does not list it)
+- [ ] `LAPTOP-CHECKLIST.md` is clear, including the charger
 
-## The run of the day
+The arrival window is 9:30–10:30. The doors lock at 10:30, and arrivals after that cannot take part. Someone is at the door from 10:00 to 10:30.
 
-1. Arrive between 9:30 and 10:30. Doors are locked outside that window, and arrivals after 10:30 cannot take part. Someone is at the door from 10:00 to 10:30 to let you in.
-2. Settle in, pick a desk, plug in, open this kit. There are 18 desks, each with a monitor. A second monitor is first come, first served.
-3. At 10:45 the spec is revealed. Read it fully before you write a single line of code. Read it twice.
-4. Open your public repo, Wired-soul/hackathon-harness-repo, already created for this event. Drop AGENTS.md into the root. Save the full spec into the repo as SPEC.md, word for word, so your agent can reread it at any moment.
-5. Pick the node or the python starter and copy its Dockerfile and docker compose file into the repo root. Commit this as the first commit, before any app code.
-6. Tell your agent to read SPEC.md and AGENTS.md, write a short plan into PLAN.md, and wait for your go. Read the plan. If the plan matches the spec, say go.
-7. Build in small steps. After each feature, the agent writes tests, runs them, and commits. Small green steps beat one big leap.
-8. Keep NOTES.md open all day. Every decision, every trade off, every surprise goes in, with the time. This file becomes your documentation gold at the end.
-9. When the twist lands, stop. Open TWIST-PLAYBOOK.md and follow it line by line.
-10. In the final hour, freeze features. Harden, document, and verify, following the final hour section of TWIST-PLAYBOOK.md.
-11. Submit the public repo link before you leave. Winners are announced the day after the event.
+## Day-of runbook
 
-## Submission checklist
+Times are Eastern.
 
-1. The repo is public.
-2. The app starts with docker compose up, with no other setup steps. You proved this from a clean clone in the final hour.
-3. The harness files are in the repo, AGENTS.md and every config, skill, prompt, and scaffold file you used.
-4. The chat logs from your coding sessions are in the repo, in a folder named chat logs.
-5. The README in the repo follows SUBMISSION-README-TEMPLATE.md and tells the judges what the app is, how it is built, and how the harness worked.
-6. Tests live in the repo and pass on the final commit.
-7. No secrets sit in the code or in the git history. Keys and passwords come from environment variables only.
-8. SPEC.md and PLAN.md are in the repo, so the judges can see what you were asked to build and how you planned it.
+1. **9:30–10:30 — Arrive.** Be inside before 10:30. Join the network. Start Docker. Run `docker info`. In this clone, `git pull`, then `cp .env.example .env` if `.env` is missing. There are 18 desks with monitors.
+2. **10:45 — Spec.** The spec is revealed at 10:45. Read it twice. Paste `prompts/01-kickoff.md` into the coding agent with the full spec. It writes `docs/SPEC.md` and a root `SPEC.md` (same text), plus `docs/REQUIREMENTS.md`, before feature code. Read the requirements and correct them if they drift from the spec. Copy `node/` or `python/` into the repo root if that language matches the spec. Otherwise adapt `templates/`.
+3. **Build loop.** One requirement at a time: failing test, code, passing test, then:
 
-## One rule above all
+   ```bash
+   HEALTH_URL=http://127.0.0.1:8080/health ./scripts/check-compose.sh
+   ./scripts/secret-scan.sh
+   ```
 
-Slow is smooth, and smooth is fast. The score comes from a hidden test suite, security, correctness under load, architecture, and documentation. A smaller app that runs clean and reads well beats a bigger app that breaks under the judges hands.
+   Change the URL if the spec uses another port. The check script stops the stack on the way out. Commit the slice. `docker compose up --build` is the only run path.
+4. **Twist.** When the mid-event change is announced, stop. Follow `TWIST-PLAYBOOK.md`, then paste `prompts/02-twist.md` and the new text. Tests are updated before application code.
+5. **5:00 PM — Hardening.** Paste `prompts/03-hardening.md`. Security checklist, load check, docs. Rewrite this README from `docs/README.template.md` (the same sections as `SUBMISSION-README-TEMPLATE.md`) so a judge can run the app. Quick start stays `docker compose up --build`.
+6. **6:15 PM — Submission.** Paste `prompts/04-submission.md`. In a fresh clone, `docker compose up --build` must start the app with no other setup. Export chat logs into `chat-logs/` as `NN-tool-topic.md`. Run `./scripts/secret-scan.sh`. Push. Confirm the repo is public.
+7. **7:00 PM — End.** Stop. Do not push an untested change after the deadline.
+
+## Layout
+
+| Path | Role |
+| --- | --- |
+| `AGENTS.md` | Rules for the coding agent |
+| `CLAUDE.md`, `.cursor/rules/harness.mdc` | Pointers to `AGENTS.md` |
+| `prompts/` | Kickoff, twist, hardening, and submission prompts |
+| `templates/` | Example Dockerfile and compose file (app + Postgres, non-root, env file) |
+| `node/`, `python/` | Language starters from the day kit. Copy one pair to the repo root at kickoff |
+| `LAPTOP-CHECKLIST.md` | Machine checks before you leave home |
+| `TWIST-PLAYBOOK.md` | One-page twist and final-hour plan |
+| `SUBMISSION-README-TEMPLATE.md` | Judge-facing README sections |
+| `TESTING.md` | Node and Python test layouts. Day-of workflow is `docs/TESTING.md` |
+| `.env.example` | Placeholders only |
+| `scripts/` | Compose check, load check, secret scan |
+| `docs/` | Architecture, security checklist, testing, decisions, README skeleton |
+| `chat-logs/` | Session transcripts for the submission |
+
+## Rules the agent follows
+
+`AGENTS.md` is the source of truth: `docker compose up --build` only, no secrets, the spec read literally, validated input, parameterized queries, transactions for races, tests for every endpoint, docs kept current, and a definition of done.

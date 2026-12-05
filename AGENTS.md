@@ -1,84 +1,76 @@
-# Agent Instructions For This Repo
+# Agent rules
 
-You are the coding agent for a one day hackathon build. A human operator works with you and approves the plan. The app spec lives in SPEC.md in this repo. These instructions govern how you work from the first minute to the final commit.
+This file is the source of truth. `CLAUDE.md` and `.cursor/rules/harness.mdc` point here.
 
-## Rule One, Read Before You Build
+The app is written during the event, after the spec is revealed. A hidden test suite scores behavior. Security, correctness under load, architecture, and documentation are scored too. Documentation carries extra weight.
 
-1. Read SPEC.md fully before you write any code. Read it twice.
-2. Read this file fully.
-3. If the spec is unclear on any point, write your reading of it into PLAN.md under a heading named Assumptions, and build to that reading. Never guess silently.
+## Rules
 
-## Rule Two, Plan First
+- **docker compose up only.** The only supported run path is `docker compose up --build` from a clean clone after `cp .env.example .env`. Add no second start script.
+- **No secrets.** Secrets live in `.env`, which stays untracked. Images, git, logs, and chat logs stay free of secrets and personal info. Run `./scripts/secret-scan.sh` before every commit.
+- **Follow the spec literally.** Names, routes, fields, status codes, and error text match the spec. Build no feature the spec does not ask for.
+- **Validate input.** Check type, length, and allowed values at the boundary. Treat every request as untrusted, including ids in the path.
+- **Parameterized queries.** Use placeholders or the language's equivalent. Build no query by concatenating input.
+- **Transactions for races.** A read-modify-write or multi-row change that can race runs in a transaction, or as one atomic statement. Add a concurrency test when state is shared.
+- **Tests for every endpoint.** Each route has tests for the success case, invalid input, and authz when the spec has auth. Name the requirement id in the test.
+- **Keep docs current.** Update `docs/ARCHITECTURE.md`, `docs/DECISIONS.md`, `docs/TESTING.md`, and the README in the same change as the behavior they describe.
 
-1. Write a short plan into PLAN.md before scaffolding. The plan lists the data model, the routes or commands the app must expose, the order you will build them, and the tests you will write for each one.
-2. Keep the plan small enough to finish inside the event. Cut anything the spec does not ask for.
-3. Wait for the operator to approve the plan before you write app code.
+## Definition of done
 
-## Rule Three, Docker From The First Commit
+A slice is done when all of these are true:
 
-1. The repo root holds a Dockerfile and a docker compose file from the first commit.
-2. The app must start with docker compose up and nothing else. No manual steps, no local installs, no files that exist only on the operator machine.
-3. All configuration comes from environment variables with safe defaults for local running. A sample env file may be committed. Real secrets are never committed.
-4. After every major step, restart the stack and prove the app still comes up clean.
+1. `docs/SPEC.md` holds the spec verbatim, and `docs/REQUIREMENTS.md` lists the behavior with a stable id (`R1`, `R2`, …).
+2. The new or changed requirement has a test that failed before the code and passes after it.
+3. Every endpoint so far has the tests above.
+4. Input is validated, queries are parameterized, and races are handled with transactions.
+5. `docker compose up --build` works. `HEALTH_URL=http://127.0.0.1:8080/health ./scripts/check-compose.sh` exits 0. Change the URL if the spec uses another port.
+6. `./scripts/secret-scan.sh` exits 0.
+7. Architecture, decisions, and testing notes match the code.
+8. The commit contains that slice only, and the message names the requirement id.
 
-## Rule Four, Build In Small Verified Steps
+## Before any application code
 
-1. Build one feature at a time, in the order set by PLAN.md.
-2. After each feature, write tests for it, run the full test suite, and only then commit.
-3. Commits are small and named for what they do, for example, add user signup with validation.
-4. If a step fails, stop and fix that step. Never stack new work on top of a failing test.
-5. Keep functions small and files focused. Prefer plain, readable code over clever code.
+1. Read the whole spec. Then read it again.
+2. Write `docs/SPEC.md` with the spec verbatim, and copy that same text to `SPEC.md` at the repo root. The day kit looks for the root file.
+3. Write `docs/REQUIREMENTS.md`. One behavior per id, with the spec source, the behavior, and the test. Kind is `explicit` or `assumption`. Do not renumber ids. Write a short `PLAN.md`: data model, routes, build order, and the tests. Keep it small enough to finish today.
+4. Fill in `docs/ARCHITECTURE.md`.
+5. Log the stack choice and every assumption in `docs/DECISIONS.md`.
 
-## Rule Five, Tests As Features Land
+A blocking question is one where two honest readings would fail a hidden test. Ask only those, then stop. Otherwise take the simpler reading, record it as an assumption, and continue.
 
-1. Every route, command, and rule in the spec gets at least one test that proves it works.
-2. Every input gets a test for invalid data, empty data, and data at the edge of the allowed range.
-3. State changing actions get a test that proves the change persisted and a test that proves a repeat call behaves the way the spec says.
-4. Run the whole suite before every commit. A red suite means the work is not done.
+Copy `templates/docker-compose.example.yml` and `templates/Dockerfile.example` into place when you scaffold. `node/` and `python/` are day-kit starters (Dockerfile plus compose, app and Postgres). Copy one pair to the repo root when that language matches the spec. Where they disagree with the templates, keep the harness defaults: non-root user, healthcheck, and secrets only in `.env`. Drop Postgres only when the spec needs no database, and record that decision. If the spec names a health route, use it. If it names none, add `GET /health` that returns 200 and does no other work, and record that assumption.
 
-## Rule Six, Secure Defaults, Always
+Leave the top-level `README.md` as the day-of runbook until the hardening pass. Then rewrite it so a judge can run and understand the app. Quick start remains `docker compose up --build`. Keep the harness files.
 
-1. Validate every input at the boundary, type, length, range, and shape, before the data touches logic or storage.
-2. Never place a secret, a password, or a token in code, in a test, or in a commit. Read secrets from environment variables.
-3. Hash passwords with a strong, standard library function. Never store or log a plain password.
-4. Use parameterised queries or the query builder of the framework. Never build a database query by joining strings with user input.
-5. Return safe error messages. An error may say what went wrong in plain words. It never shows a stack trace, a file path, a query, or any internal detail.
-6. Escape or encode output wherever the app renders user supplied content.
-7. Set sensible limits on request size and on repeated failed attempts where the spec touches accounts or uploads.
+## Test first
 
-## Rule Seven, Correctness Under Load
+For each requirement: failing test, confirm the failure, smallest code that passes, full suite, docs, then the checks in the definition of done. Commit that slice alone.
 
-1. Keep request handling free of shared mutable state that can corrupt under parallel calls.
-2. Use the database for truth. Wrap multi step writes in a transaction where the framework supports it.
-3. Add indexes on fields the app looks up often, once the data model settles.
-4. Keep responses small and paginate any list that can grow.
+Choose the language only after the requirements exist. One language, one app process, ordinary libraries. Tests run without a paid account.
 
-## Rule Eight, Document As You Go
+## Security and load
 
-1. Keep NOTES.md updated at every step. Each entry has the time, the decision, and the reason in one or two lines.
-2. When you choose one approach over another, write the trade off into NOTES.md at the moment you choose it.
-3. Keep the repo README current. What the app is, how to run it, and the shape of the architecture stay true at every commit, not only at the end.
-4. Comment code where the reason is not obvious from the code itself. Explain why, not what.
+- Enforce the authn and authz the spec describes. Add no account system the spec omits.
+- Errors are a stable body and a status code. Responses contain no stack traces, file paths, or query text.
+- Rate-limit public write routes with a simple in-process limiter when the spec exposes them. Record the numbers.
+- Set the usual safe HTTP headers. Log method, path, and status. Leave out bodies, tokens, passwords, and personal data.
+- The container runs as a non-root user. Keep the template defaults unless a decision entry explains the change.
+- Pin dependency versions.
+- Bound body size, list size, and in-memory queues. Set timeouts on outbound calls. Keep `/health` free of slow work.
+- During hardening, run `./scripts/load-check.sh` against `/health` and the busiest route. Wrong results and server errors are bugs.
 
-## Absorbing A Mid Event Spec Change
+## Mid-event twist
 
-The hosts will add new requirements partway through the event. When that happens, follow this sequence exactly.
+Stop feature work. Then, in order:
 
-1. Stop building. Save your place with a commit, even if the work is mid step, with a message that says work in progress before spec change.
-2. Reread the full new spec. Write the changes into SPEC.md, and mark each change clearly at the top under a heading named Spec Changes, with the time it arrived.
-3. Update PLAN.md. List what is new, what changed, and what existing work the change touches. Reprioritise. Work the spec already scored stays protected.
-4. Check the data model first. If the change needs new fields or new tables, migrate the model before touching routes or logic.
-5. Refactor cleanly. Change the smallest surface that satisfies the new requirement. Do not rewrite working features that the change does not touch.
-6. Add tests for the new requirement before or alongside the code, the same standard as Rule Five.
-7. Run the full suite, restart the stack with docker compose up, and prove the whole app, old features and new, still works.
-8. Write the change, the approach, and the trade off into NOTES.md.
-9. Tell the operator, in plain words, what changed, what you did about it, and what it cost in time.
+1. Re-read the full spec, including the twist. `TWIST-PLAYBOOK.md` is the one-page version of this list.
+2. Append the twist to `docs/SPEC.md` and to root `SPEC.md` under a heading `Spec Changes`, with the time it arrived. Keep the original text.
+3. Diff `docs/REQUIREMENTS.md`. Add ids, edit changed ids in place, mark dropped ids removed. Do not renumber.
+4. Update tests first. Confirm the new and changed tests fail.
+5. Then change application code until the suite passes.
+6. Update architecture, decisions, security notes, and testing notes.
+7. Run `./scripts/check-compose.sh` and `./scripts/secret-scan.sh`. Commit.
 
-## The Final Hour
+## Chat logs
 
-1. Stop adding features when the operator calls the freeze.
-2. Run the full test suite and fix anything red.
-3. Clone the repo into a fresh folder, run docker compose up, and prove a stranger can start the app with no other step.
-4. Finish the README from the submission template. Judges read documentation closely, and the best documentation wins extra points.
-5. Place the harness files and the chat logs in the repo, as the submission rules require.
-6. Make one final commit that says final submission, and stop.
+Export coding-session transcripts into `chat-logs/` before submission. See `chat-logs/README.md`. Scan them before committing.
