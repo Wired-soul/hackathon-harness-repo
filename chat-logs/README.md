@@ -1,27 +1,25 @@
 # Chat logs
 
-Submission requires the coding-session transcripts in this folder.
-
-Export or paste each session here before you push. Include the kickoff, the twist, and the hardening pass at minimum. If the tool has no export, paste the transcript into a file.
+I put the coding-session transcripts in this folder before I push. Kickoff, the spec change, and the last pass at minimum. If the tool has no export, I paste the transcript into a file.
 
 ## Names
 
 `NN-tool-topic.md`
 
-- `NN` is a two-digit sequence: `01`, `02`, `03`.
-- `tool` is the agent or assistant, in lowercase: `grok`, `claude`, `cursor`.
+- `NN` is `01`, `02`, `03`.
+- `tool` is the agent, lowercase: `grok`, `claude`, `cursor`.
 - `topic` is a short slug: `kickoff`, `twist`, `hardening`.
 
 Examples: `01-grok-kickoff.md`, `02-grok-twist.md`, `03-grok-hardening.md`.
 
-## Before you commit
+## Before I commit
 
-Remove secrets and personal info from the text. Then run:
+I strip secrets and personal info, then run:
 
 ```bash
 ./scripts/secret-scan.sh
 ```
 
-The scan looks for keys, tokens, and email addresses. It does not find names, phone numbers, or street addresses. Read the log yourself for those.
+The scan looks for keys, tokens, and email addresses. It doesn't find names, phone numbers, or street addresses. I read the log for those myself.
 
-This folder is not gitignored. The logs are part of the submission.
+This folder is not gitignored.

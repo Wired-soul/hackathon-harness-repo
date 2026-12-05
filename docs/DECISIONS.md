@@ -1,6 +1,6 @@
 # Decisions
 
-Log a choice when you pick a behavior the spec leaves open, choose a stack, or relax a template default. Keep entries short.
+I log a choice when the spec leaves it open, when I pick a stack, or when I relax a template default. Short entries.
 
 ## Format
 
@@ -8,9 +8,9 @@ Log a choice when you pick a behavior the spec leaves open, choose a stack, or r
 
 - Status: accepted
 - Context: what forced the choice
-- Decision: what we did
+- Decision: what I did
 - Consequences: what got easier, and what got harder
 
 ## Log
 
-_None yet. The first entry is the stack choice at kickoff._
+_None yet. The first entry is the stack._

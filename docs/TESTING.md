@@ -1,43 +1,43 @@
 # Testing
 
-Test first. The hidden suite grades the spec, so names, status codes, and error text must match it.
+I write the test first. Names, status codes, and error text match the spec.
 
 ## Workflow
 
 For each requirement id:
 
-1. Write a test that fails because the behavior is missing. Put the id in the test name.
-2. Run it and confirm it fails.
-3. Write the smallest code that passes.
-4. Run the full suite.
-5. Update docs if behavior or setup changed.
-6. Run `./scripts/check-compose.sh` and `./scripts/secret-scan.sh`.
-7. Commit that slice.
+1. I write a test that fails because the behavior is missing. The id is in the test name.
+2. I run it and confirm it fails.
+3. I write the smallest code that passes.
+4. I run the full suite.
+5. I update the docs if behavior or setup changed.
+6. I run `./scripts/check-compose.sh` and `./scripts/secret-scan.sh`.
+7. I commit that slice.
 
 ## Test command
 
-_Fill in once the stack is chosen._
+_I fill this in once I pick the stack._
 
 ```bash
-# example: the project's test command
+# the project's test command
 ```
 
-## What to cover
+## What I cover
 
-- Every endpoint: success, invalid input, and authz when the spec has auth.
+- Every endpoint: success, invalid input, and auth when the spec has auth.
 - Empty collections, missing records, and the boundary values the spec names.
 - Duplicate creates and any other conflict the spec describes.
-- Shared state under two concurrent requests. The update must be a transaction or one atomic statement.
+- Shared state under two concurrent requests. The update is a transaction or one atomic statement.
 
 ## Load
 
-`./scripts/load-check.sh` is a status-code count, not a substitute for correctness tests. During hardening, run it against `/health` and the busiest route:
+`./scripts/load-check.sh` counts status codes. It doesn't replace a correctness test. I run it against `/health` and the busiest route:
 
 ```bash
 ./scripts/load-check.sh http://127.0.0.1:8080/health 10 50
 ```
 
-Wrong bodies and `5xx` responses are bugs. Write the counts in the README.
+A wrong body or a `5xx` is a bug. I write the counts in the README.
 
 ## Harness checks
 

@@ -1,21 +1,21 @@
 # Architecture
 
-Fill this in at kickoff, before feature code. Replace every placeholder. Keep it current when behavior changes.
+I fill this in before feature code, and I update it when behavior changes.
 
 ## Overview
 
-_One paragraph: what the app does, in the spec's words._
+_What the app does, in the spec's words._
 
 ## Components
 
 | Piece | Responsibility |
 | --- | --- |
-| app | _process that serves the spec_ |
+| app | _The process that serves the spec_ |
 | db | _Postgres, or "removed" if the spec needs no database_ |
 
 ## Data flow
 
-_Request path from client to store and back. Name the real routes._
+_Path from client to store and back. Real route names._
 
 ```mermaid
 flowchart LR
@@ -23,18 +23,18 @@ flowchart LR
   App --> Db[Postgres]
 ```
 
-Replace this diagram with the real one.
+I replace this diagram with the real one.
 
 ## Key decisions
 
-Point at entries in `docs/DECISIONS.md`. Do not restate them here.
+I point at `docs/DECISIONS.md` instead of repeating the entries here.
 
 ## Failure modes
 
-- App process exits: `restart: "no"` in the example compose, so the failure stays visible. _Say what the app does on a bad request._
-- Database unavailable: the app waits on the db healthcheck. _Say how the app responds if the database errors after startup._
-- Bad input: rejected at the boundary. _Name the status code._
+- The app process exits. The example compose uses `restart: "no"`, so a crash stays visible. _What a bad request returns._
+- The database is down. The app waits on the db healthcheck at startup. _What it returns if the database fails later._
+- Bad input is rejected at the boundary. _The status code._
 
 ## Scaling notes
 
-One app process and one Postgres volume is the event setup. _Say what breaks first under load, and what you bounded (body size, list size, rate limit)._
+One app process and one Postgres volume. _What breaks first under load, and what I bounded: body size, list size, rate limit._
